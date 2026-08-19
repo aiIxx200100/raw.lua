@@ -1,0 +1,109 @@
+-- پنل کنترل با قابلیت جابه‌جایی
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- ساخت صفحه اصلی
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 350)
+frame.Position = UDim2.new(0.5, -125, 0.5, -175)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+frame.BackgroundTransparency = 0.1
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+-- دکمه About
+local aboutBtn = Instance.new("TextButton")
+aboutBtn.Size = UDim2.new(0, 200, 0, 40)
+aboutBtn.Position = UDim2.new(0.5, -100, 0, 10)
+aboutBtn.Text = "درباره"
+aboutBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+aboutBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+aboutBtn.Parent = frame
+aboutBtn.MouseButton1Click:Connect(function()
+    print("سلام! این اسکریپت چندتا دکمه برای کرم‌ریزی داره.")
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "درباره",
+        Text = "سلام! این اسکریپت چندتا دکمه برای کرم‌ریزی داره.",
+        Duration = 3
+    })
+end)
+
+-- دکمه تلپورت
+local teleportBtn = Instance.new("TextButton")
+teleportBtn.Size = UDim2.new(0, 200, 0, 50)
+teleportBtn.Position = UDim2.new(0.5, -100, 0, 70)
+teleportBtn.Text = "تلپورت"
+teleportBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+teleportBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+teleportBtn.Parent = frame
+teleportBtn.MouseButton1Click:Connect(function()
+    for _, plr in pairs(game.Players:GetPlayers()) do
+        if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            local targetPos = plr.Character.HumanoidRootPart.Position
+            player.Character.HumanoidRootPart.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
+            task.wait(0.1)
+        end
+    end
+end)
+
+-- دکمه بنگ (چسبیدن به پشت یک پلیر)
+local bangBtn = Instance.new("TextButton")
+bangBtn.Size = UDim2.new(0, 200, 0, 50)
+bangBtn.Position = UDim2.new(0.5, -100, 0, 140)
+bangBtn.Text = "بنگ"
+bangBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 70)
+bangBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+bangBtn.Parent = frame
+bangBtn.MouseButton1Click:Connect(function()
+    local selected = nil
+    local players = game.Players:GetPlayers()
+    for i, plr in pairs(players) do
+        if plr ~= player then
+            selected = plr
+            break
+        end
+    end
+    if selected and selected.Character and selected.Character:FindFirstChild("HumanoidRootPart") then
+        player.Character.HumanoidRootPart.CFrame = selected.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -3)
+    end
+end)
+
+-- دکمه ضد ترول (آنتی اسلب)
+local antiSlapBtn = Instance.new("TextButton")
+antiSlapBtn.Size = UDim2.new(0, 200, 0, 50)
+antiSlapBtn.Position = UDim2.new(0.5, -100, 0, 210)
+antiSlapBtn.Text = "ضد ترول"
+antiSlapBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+antiSlapBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+antiSlapBtn.Parent = frame
+antiSlapBtn.MouseButton1Click:Connect(function()
+    local char = player.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.PlatformStand = true
+        task.wait(0.1)
+        char.Humanoid.PlatformStand = false
+    end
+    -- جلوگیری از اسلب با تنظیم مجدد سرعت
+    game:GetService("RunService").Stepped:Connect(function()
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = 16
+            char.Humanoid.JumpPower = 50
+        end
+    end)
+end)
+
+-- دکمه بستن پنل
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 60, 0, 30)
+closeBtn.Position = UDim2.new(1, -70, 0, 5)
+closeBtn.Text = "✕"
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Parent = frame
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
